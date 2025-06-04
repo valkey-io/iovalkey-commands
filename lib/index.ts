@@ -189,7 +189,7 @@ export function getKeyIndexes(
       }
       break;
     default:
-      // Step has to be at least one in this case, otherwise the command does
+      // Step has to be at least one in this case; otherwise, the command does
       // not contain a key.
       if (command.step > 0) {
         const keyStart = command.keyStart - 1;
