@@ -7,6 +7,9 @@ import commands from "./commands.json";
  */
 export const list = Object.keys(commands);
 
+const hasOwn = (obj: object, key: string) =>
+  Object.prototype.hasOwnProperty.call(obj, key);
+
 const flags = {};
 list.forEach((commandName) => {
   flags[commandName] = commands[commandName].flags.reduce(function (
@@ -23,7 +26,7 @@ list.forEach((commandName) => {
  * Check if the command exists
  */
 export function exists(commandName: string): boolean {
-  return Boolean(commands[commandName]);
+  return hasOwn(commands, commandName);
 }
 
 /**
@@ -32,7 +35,7 @@ export function exists(commandName: string): boolean {
  * Some of possible flags: readonly, noscript, loading
  */
 export function hasFlag(commandName: string, flag: string): boolean {
-  if (!flags[commandName]) {
+  if (!hasOwn(flags, commandName)) {
     throw new Error("Unknown command " + commandName);
   }
 
@@ -53,10 +56,10 @@ export function getKeyIndexes(
   args: (string | Buffer | number)[],
   options?: { parseExternalKey: boolean }
 ): number[] {
-  const command = commands[commandName];
-  if (!command) {
+  if (!hasOwn(commands, commandName)) {
     throw new Error("Unknown command " + commandName);
   }
+  const command = commands[commandName];
 
   if (!Array.isArray(args)) {
     throw new Error("Expect args to be an array");
