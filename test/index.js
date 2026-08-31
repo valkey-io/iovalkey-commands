@@ -42,6 +42,12 @@ describe('redis-commands', () => {
       expect(commands.exists('set get')).to.eql(false)
       expect(commands.exists('other-command')).to.eql(false)
     })
+
+    it('should return false for Object.prototype property names', () => {
+      expect(commands.exists('constructor')).to.eql(false)
+      expect(commands.exists('toString')).to.eql(false)
+      expect(commands.exists('hasOwnProperty')).to.eql(false)
+    })
   })
 
   describe('.hasFlag()', () => {
@@ -62,6 +68,9 @@ describe('redis-commands', () => {
       expect(() => {
         commands.hasFlag('UNKNOWN')
       }).to.throw(Error)
+      expect(() => {
+        commands.hasFlag('constructor', 'name')
+      }).to.throw(Error)
     })
   })
 
@@ -71,6 +80,9 @@ describe('redis-commands', () => {
     it('should throw on unknown commands', () => {
       expect(() => {
         index('UNKNOWN')
+      }).to.throw(Error)
+      expect(() => {
+        index('constructor', [])
       }).to.throw(Error)
     })
 
