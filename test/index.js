@@ -42,6 +42,15 @@ describe('redis-commands', () => {
       expect(commands.exists('set get')).to.eql(false)
       expect(commands.exists('other-command')).to.eql(false)
     })
+
+    it('should return true for hash field expiration commands', () => {
+      const cmds = [
+        'hexpire', 'hexpireat', 'hexpiretime', 'hgetdel', 'hgetex',
+        'hpersist', 'hpexpire', 'hpexpireat', 'hpexpiretime',
+        'hpttl', 'hsetex', 'httl', 'msetex'
+      ]
+      cmds.forEach((c) => expect(commands.exists(c)).to.eql(true))
+    })
   })
 
   describe('.hasFlag()', () => {
@@ -112,6 +121,12 @@ describe('redis-commands', () => {
     })
 
     describe('moveable commands', () => {
+      it('handles msetex', () => {
+        expect(index('msetex', ['2', 'k1', 'v1', 'k2', 'v2', 'EX', '10']))
+          .to.eql([1, 3])
+        expect(index('msetex', ['1', 'k1', 'v1'])).to.eql([1])
+      })
+
       it('handles zunionstore', () => {
         expect(
           index('zunionstore', [

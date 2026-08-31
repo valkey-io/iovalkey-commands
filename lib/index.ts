@@ -65,11 +65,11 @@ export function getKeyIndexes(
   const keys = [];
   const parseExternalKey = Boolean(options && options.parseExternalKey);
 
-  const takeDynamicKeys = (args: unknown[], startIndex: number) => {
+  const takeDynamicKeys = (args: unknown[], startIndex: number, step = 1) => {
     const keys: number[] = [];
     const keyStop = Number(args[startIndex]);
     for (let i = 0; i < keyStop; i++) {
-      keys.push(i + startIndex + 1);
+      keys.push(startIndex + 1 + i * step);
     }
     return keys;
   };
@@ -111,6 +111,11 @@ export function getKeyIndexes(
     case "zintercard":
     case "zdiff": {
       keys.push(...takeDynamicKeys(args, 0));
+      break;
+    }
+    case "msetex": {
+      // keys alternate with values, so step is 2
+      keys.push(...takeDynamicKeys(args, 0, 2));
       break;
     }
     case "georadius": {
